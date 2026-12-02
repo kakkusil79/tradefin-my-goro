@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바이어 리스크 한눈에</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#F6F7F9;
+  --color-surface:#FFFFFF;
+  --color-border:#DDE1E7;
+  --color-text:#1A1D23;
+  --color-muted:#5B6270;
+  --color-accent:#1F4E79;
+  --grade-s:#1E7A46;
+  --grade-a:#5E7A12;
+  --grade-b:#A35200;
+  --grade-c:#B42318;
+  --color-on-color:#FFFFFF;
+  --font-sans:'Noto Sans KR', sans-serif;
+  --fs-xs:12px;
+  --fs-sm:14px;
+  --fs-md:16px;
+  --fs-lg:20px;
+  --fs-xl:28px;
+  --fs-2xl:40px;
+  --sp-1:4px;
+  --sp-2:8px;
+  --sp-3:12px;
+  --sp-4:16px;
+  --sp-6:24px;
+  --sp-8:32px;
+  --sp-12:48px;
+  --radius-sm:4px;
+  --radius-md:8px;
+  --shadow:none;
+  --line:1px solid var(--color-border);
+  --focus:2px solid var(--color-accent);
+  --page-max:1280px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:var(--fs-md);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:var(--page-max);margin:0 auto;padding:var(--sp-12) var(--sp-8)}
+.n,.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.muted{color:var(--color-muted)}
+h1,h2,p{margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--sp-4);flex-wrap:wrap}
+h1{font-size:var(--fs-xl);font-weight:700;line-height:1.1;color:var(--color-text)}
+.sub{font-size:var(--fs-sm);color:var(--color-muted);margin-top:var(--sp-1)}
+.asof{font-size:var(--fs-sm);color:var(--color-muted);white-space:nowrap}
+section{margin-top:var(--sp-12)}
+.top+section{margin-top:var(--sp-8)}
+h2{font-size:var(--fs-lg);font-weight:700;line-height:1.1;color:var(--color-text);margin-bottom:var(--sp-1)}
+.note{font-size:var(--fs-sm);color:var(--color-muted);margin-bottom:var(--sp-4)}
+.card{background:var(--color-surface);border:var(--line);border-radius:var(--radius-md);padding:var(--sp-6);box-shadow:var(--shadow);min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-6)}
+.kpi-label{font-size:var(--fs-sm);font-weight:500;color:var(--color-muted)}
+.kpi-num{font-size:var(--fs-2xl);font-weight:700;line-height:1.1;text-align:right;margin-top:var(--sp-3);color:var(--color-text)}
+.kpi-note{font-size:var(--fs-sm);color:var(--color-muted);text-align:right;margin-top:var(--sp-3)}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--sp-6);align-items:start}
+.gbar{display:flex;height:var(--sp-8);border-radius:var(--radius-sm);overflow:hidden;background:var(--color-border)}
+.gseg{display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0;color:var(--color-on-color);font-size:var(--fs-xs);font-weight:700}
+.g-S{background:var(--grade-s)}.g-A{background:var(--grade-a)}.g-B{background:var(--grade-b)}.g-C{background:var(--grade-c)}
+.gchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-4)}
+.gitem{display:flex;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-3);border:var(--line);border-radius:var(--radius-sm);min-width:0}
+.gnums{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto;font-size:var(--fs-sm)}
+.chip{display:inline-block;padding:0 var(--sp-2);border-radius:var(--radius-sm);color:var(--color-on-color);font-size:var(--fs-xs);font-weight:700;line-height:1.5;white-space:nowrap}
+.line-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2)}
+.line-label{font-size:var(--fs-md);font-weight:500;color:var(--color-text)}
+.line-val{font-size:var(--fs-xl);font-weight:700;color:var(--color-accent)}
+input[type=range]{width:100%;margin:var(--sp-4) 0 var(--sp-1);accent-color:var(--color-accent)}
+input[type=range]:focus-visible{outline:var(--focus);outline-offset:var(--sp-1)}
+.scale{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--color-muted)}
+.delta{margin-top:var(--sp-4);font-size:var(--fs-sm);font-weight:500;color:var(--color-accent)}
+.rule{margin-top:var(--sp-2);font-size:var(--fs-xs);color:var(--color-muted)}
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm);color:var(--color-text)}
+.tbl th{font-size:var(--fs-xs);font-weight:500;color:var(--color-muted);text-align:left;padding:var(--sp-3);border-bottom:var(--line);white-space:nowrap}
+.tbl td{padding:var(--sp-3);border-bottom:var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right}
+.cards{display:none}
+.bcard{background:var(--color-surface);border:var(--line);border-radius:var(--radius-md);padding:var(--sp-4)}
+.bcard+.bcard{margin-top:var(--sp-3)}
+.bhead{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-2)}
+.bname{font-weight:700;color:var(--color-text)}
+.bmeta{font-size:var(--fs-sm);color:var(--color-muted)}
+.bnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-3);text-align:right}
+.bnums .n{display:block;font-weight:700;color:var(--color-text)}
+.blabel{display:block;font-size:var(--fs-xs);color:var(--color-muted)}
+.bsig{margin-top:var(--sp-3);font-size:var(--fs-sm);color:var(--color-text)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr) minmax(0,1fr);gap:var(--sp-4);align-items:center;padding:var(--sp-2) 0}
+.rname{font-size:var(--fs-sm);font-weight:500;color:var(--color-text)}
+.rtrack{height:var(--sp-4)}
+.rtotal{height:100%;background:var(--color-border);border-radius:var(--radius-sm);overflow:hidden}
+.rc{height:100%;background:var(--grade-c)}
+.rval{display:flex;flex-direction:column;align-items:flex-end;font-size:var(--fs-sm);color:var(--color-text)}
+.rcval{color:var(--grade-c);font-size:var(--fs-xs);font-weight:700}
+footer{margin-top:var(--sp-12);padding-top:var(--sp-4);border-top:var(--line);font-size:var(--fs-xs);color:var(--color-muted)}
+@media (max-width:640px){
+  .wrap{padding:var(--sp-8) var(--sp-4)}
+  section{margin-top:var(--sp-8)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
+  .card{padding:var(--sp-4)}
+  .kpi-num{font-size:var(--fs-xl)}
+  .kpi-num.long{font-size:var(--fs-lg)}
+  .row2{grid-template-columns:minmax(0,1fr);gap:var(--sp-4)}
+  .gchips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tbl-wrap{display:none}
+  .cards{display:block}
+  .rrow{grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-1) var(--sp-4)}
+  .rtrack{grid-column:1 / -1;grid-row:2}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>바이어 리스크 한눈에</h1>
+    <p class="sub">(가상) 한빛정밀(주) 바이어 150곳 · 합성 데이터</p>
+  </div>
+  <p class="asof">기준일 2026-09-30</p>
+</header>
+
+<section aria-label="핵심 숫자">
+  <div class="kpis">
+    <div class="card">
+      <div class="kpi-label">위험 바이어</div>
+      <div class="kpi-num n" id="kpi-c-cnt">17곳</div>
+      <div class="kpi-note" id="kpi-c-note">위험 선 17% 이상</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">C등급 채권</div>
+      <div class="kpi-num long n" id="kpi-c-ar">$1,047,782</div>
+      <div class="kpi-note" id="kpi-c-share">전체의 24.4%</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">전체 채권</div>
+      <div class="kpi-num long n">$4,290,904</div>
+      <div class="kpi-note">150곳</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">연체 금액</div>
+      <div class="kpi-num long n">$560,191</div>
+      <div class="kpi-note">연체가 있는 곳 26곳</div>
+    </div>
+  </div>
+</section>
+
+<section class="row2">
+  <div class="card">
+    <h2>신호등 등급 분포</h2>
+    <p class="note">막대 길이는 채권 금액 비율입니다. 칸마다 곳 수와 채권을 적었습니다.</p>
+    <div class="gbar" id="gbar" role="img" aria-label="등급별 채권 비율"><div class="gseg g-S" style="width:61.3004%" title="S 126곳 · $2,630,341">S</div><div class="gseg g-A" style="width:3.3618%" title="A 4곳 · $144,250">A</div><div class="gseg g-B" style="width:10.9192%" title="B 3곳 · $468,531">B</div><div class="gseg g-C" style="width:24.4187%" title="C 17곳 · $1,047,782">C</div></div>
+    <div class="gchips" id="gchips"><div class="gitem"><span class="chip g-S">S</span><span class="gnums"><span class="n">126곳</span><span class="n muted">$2,630,341</span></span></div><div class="gitem"><span class="chip g-A">A</span><span class="gnums"><span class="n">4곳</span><span class="n muted">$144,250</span></span></div><div class="gitem"><span class="chip g-B">B</span><span class="gnums"><span class="n">3곳</span><span class="n muted">$468,531</span></span></div><div class="gitem"><span class="chip g-C">C</span><span class="gnums"><span class="n">17곳</span><span class="n muted">$1,047,782</span></span></div></div>
+  </div>
+  <div class="card">
+    <div class="line-head">
+      <label class="line-label" for="line">위험 선</label>
+      <span class="line-val n" id="line-val">17%</span>
+    </div>
+    <input type="range" id="line" min="5" max="30" step="1" value="17" aria-describedby="delta">
+    <div class="scale"><span>5%</span><span>30%</span></div>
+    <p class="delta" id="delta" aria-live="polite">처음 17%보다 C등급 +0곳 · +$0</p>
+    <p class="rule">위험 점수가 선 이상이면 C, 선의 절반 이상이면 B, 4분의 1 이상이면 A, 나머지는 S입니다.</p>
+  </div>
+</section>
+
+<section>
+  <h2>위험 상위 10 — 이번 주 전화할 곳</h2>
+  <p class="note">위험 점수가 높은 순입니다. 등급은 지금 위험 선 기준입니다.</p>
+  <div class="card tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>바이어</th><th>나라</th><th>등급</th><th class="num">위험 점수</th><th class="num">채권</th><th class="num">연체</th><th>위험 신호</th></tr></thead>
+      <tbody id="top-rows"><tr><td>Changzhou Wenant Engineering Co., Ltd.</td><td>중국</td><td><span class="chip g-C">C</span></td><td class="num">77.0%</td><td class="num">$24,530</td><td class="num">$24,530</td><td>최근 1년 분쟁 비율 50%</td></tr><tr><td>Camolin Instrumentación S.A. de C.V.</td><td>멕시코</td><td><span class="chip g-C">C</span></td><td class="num">70.9%</td><td class="num">$93,460</td><td class="num">$59,200</td><td>연체 금액 $59,200</td></tr><tr><td>Tevura Automation Inc.</td><td>미국</td><td><span class="chip g-C">C</span></td><td class="num">70.3%</td><td class="num">$20,060</td><td class="num">$20,060</td><td>지급 지연이 늘어나는 중(+30일)</td></tr><tr><td>Kalaro Industrial S.A. de C.V.</td><td>멕시코</td><td><span class="chip g-C">C</span></td><td class="num">69.4%</td><td class="num">$70,120</td><td class="num">$19,200</td><td>지급 지연이 늘어나는 중(+29일)</td></tr><tr><td>Corost Comercializadora S.A. de C.V.</td><td>멕시코</td><td><span class="chip g-C">C</span></td><td class="num">67.4%</td><td class="num">$54,540</td><td class="num">$27,300</td><td>연체 금액 $27,300</td></tr><tr><td>Galeth Instruments LLC</td><td>미국</td><td><span class="chip g-C">C</span></td><td class="num">55.5%</td><td class="num">$35,660</td><td class="num">$18,310</td><td>연체 금액 $18,310</td></tr><tr><td>Marano Home &amp; Lab Stores FZE</td><td>아랍에미리트</td><td><span class="chip g-C">C</span></td><td class="num">54.2%</td><td class="num">$80,550</td><td class="num">$10,610</td><td>최근 30일 부정적인 뉴스가 많음</td></tr><tr><td>Sarant Ingeniería S.A. de C.V.</td><td>멕시코</td><td><span class="chip g-C">C</span></td><td class="num">43.7%</td><td class="num">$10,190</td><td class="num">$10,190</td><td>연체 금액 $10,190</td></tr><tr><td>PT Sarida Sarana Industri</td><td>인도네시아</td><td><span class="chip g-C">C</span></td><td class="num">41.4%</td><td class="num">$40,560</td><td class="num">$4,980</td><td>지급 지연이 늘어나는 중(+36일)</td></tr><tr><td>Galost Automation Ltd.</td><td>인도</td><td><span class="chip g-C">C</span></td><td class="num">38.3%</td><td class="num">$48,780</td><td class="num">$21,910</td><td>연체 금액 $21,910</td></tr></tbody>
+    </table>
+  </div>
+  <div class="cards" id="top-cards"><article class="bcard"><div class="bhead"><span class="bname">Changzhou Wenant Engineering Co., Ltd.</span><span class="chip g-C">C</span></div><div class="bmeta">중국</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">77.0%</span></div><div><span class="blabel">채권</span><span class="n">$24,530</span></div><div><span class="blabel">연체</span><span class="n">$24,530</span></div></div><div class="bsig">최근 1년 분쟁 비율 50%</div></article><article class="bcard"><div class="bhead"><span class="bname">Camolin Instrumentación S.A. de C.V.</span><span class="chip g-C">C</span></div><div class="bmeta">멕시코</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">70.9%</span></div><div><span class="blabel">채권</span><span class="n">$93,460</span></div><div><span class="blabel">연체</span><span class="n">$59,200</span></div></div><div class="bsig">연체 금액 $59,200</div></article><article class="bcard"><div class="bhead"><span class="bname">Tevura Automation Inc.</span><span class="chip g-C">C</span></div><div class="bmeta">미국</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">70.3%</span></div><div><span class="blabel">채권</span><span class="n">$20,060</span></div><div><span class="blabel">연체</span><span class="n">$20,060</span></div></div><div class="bsig">지급 지연이 늘어나는 중(+30일)</div></article><article class="bcard"><div class="bhead"><span class="bname">Kalaro Industrial S.A. de C.V.</span><span class="chip g-C">C</span></div><div class="bmeta">멕시코</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">69.4%</span></div><div><span class="blabel">채권</span><span class="n">$70,120</span></div><div><span class="blabel">연체</span><span class="n">$19,200</span></div></div><div class="bsig">지급 지연이 늘어나는 중(+29일)</div></article><article class="bcard"><div class="bhead"><span class="bname">Corost Comercializadora S.A. de C.V.</span><span class="chip g-C">C</span></div><div class="bmeta">멕시코</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">67.4%</span></div><div><span class="blabel">채권</span><span class="n">$54,540</span></div><div><span class="blabel">연체</span><span class="n">$27,300</span></div></div><div class="bsig">연체 금액 $27,300</div></article><article class="bcard"><div class="bhead"><span class="bname">Galeth Instruments LLC</span><span class="chip g-C">C</span></div><div class="bmeta">미국</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">55.5%</span></div><div><span class="blabel">채권</span><span class="n">$35,660</span></div><div><span class="blabel">연체</span><span class="n">$18,310</span></div></div><div class="bsig">연체 금액 $18,310</div></article><article class="bcard"><div class="bhead"><span class="bname">Marano Home &amp; Lab Stores FZE</span><span class="chip g-C">C</span></div><div class="bmeta">아랍에미리트</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">54.2%</span></div><div><span class="blabel">채권</span><span class="n">$80,550</span></div><div><span class="blabel">연체</span><span class="n">$10,610</span></div></div><div class="bsig">최근 30일 부정적인 뉴스가 많음</div></article><article class="bcard"><div class="bhead"><span class="bname">Sarant Ingeniería S.A. de C.V.</span><span class="chip g-C">C</span></div><div class="bmeta">멕시코</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">43.7%</span></div><div><span class="blabel">채권</span><span class="n">$10,190</span></div><div><span class="blabel">연체</span><span class="n">$10,190</span></div></div><div class="bsig">연체 금액 $10,190</div></article><article class="bcard"><div class="bhead"><span class="bname">PT Sarida Sarana Industri</span><span class="chip g-C">C</span></div><div class="bmeta">인도네시아</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">41.4%</span></div><div><span class="blabel">채권</span><span class="n">$40,560</span></div><div><span class="blabel">연체</span><span class="n">$4,980</span></div></div><div class="bsig">지급 지연이 늘어나는 중(+36일)</div></article><article class="bcard"><div class="bhead"><span class="bname">Galost Automation Ltd.</span><span class="chip g-C">C</span></div><div class="bmeta">인도</div><div class="bnums"><div><span class="blabel">위험 점수</span><span class="n">38.3%</span></div><div><span class="blabel">채권</span><span class="n">$48,780</span></div><div><span class="blabel">연체</span><span class="n">$21,910</span></div></div><div class="bsig">연체 금액 $21,910</div></article></div>
+</section>
+
+<section>
+  <h2>지역별 채권</h2>
+  <p class="note">막대 길이는 지역의 채권 합이고, 빨간 부분은 지금 C등급인 바이어의 채권입니다.</p>
+  <div class="card" id="regions"><div class="rrow"><div class="rname">동남아·남아</div><div class="rtrack"><div class="rtotal" style="width:100.0000%"><div class="rc" style="width:6.7715%"></div></div></div><div class="rval"><span class="n">$1,319,352</span><span class="n rcval">C $89,340</span></div></div><div class="rrow"><div class="rname">동아시아</div><div class="rtrack"><div class="rtotal" style="width:73.6637%"><div class="rc" style="width:14.1583%"></div></div></div><div class="rval"><span class="n">$971,884</span><span class="n rcval">C $137,602</span></div></div><div class="rrow"><div class="rname">북미·중남미</div><div class="rtrack"><div class="rtotal" style="width:55.6081%"><div class="rc" style="width:64.2867%"></div></div></div><div class="rval"><span class="n">$733,666</span><span class="n rcval">C $471,650</span></div></div><div class="rrow"><div class="rname">서유럽</div><div class="rtrack"><div class="rtotal" style="width:41.2118%"><div class="rc" style="width:2.6815%"></div></div></div><div class="rval"><span class="n">$543,729</span><span class="n rcval">C $14,580</span></div></div><div class="rrow"><div class="rname">중동·아프리카</div><div class="rtrack"><div class="rtotal" style="width:41.2081%"><div class="rc" style="width:53.7173%"></div></div></div><div class="rval"><span class="n">$543,680</span><span class="n rcval">C $292,050</span></div></div><div class="rrow"><div class="rname">중동부유럽</div><div class="rtrack"><div class="rtotal" style="width:13.5364%"><div class="rc" style="width:23.8307%"></div></div></div><div class="rval"><span class="n">$178,593</span><span class="n rcval">C $42,560</span></div></div></div>
+</section>
+
+<footer>(가상) 합성 데이터 · 기준일 2026-09-30 · 위험 점수는 판단을 돕는 값이고 결정은 사람이 합니다</footer>
+
+</div>
+<script type="application/json" id="board-data">{"base":17,"region_order":["동남아·남아","동아시아","북미·중남미","서유럽","중동·아프리카","중동부유럽"],"region_total":{"동남아·남아":1319352,"동아시아":971884,"북미·중남미":733666,"서유럽":543729,"중동·아프리카":543680,"중동부유럽":178593},"rows":[{"ar":24530,"cc":"CHN","country_ko":"중국","id":"B048","name":"Changzhou Wenant Engineering Co., Ltd.","od":24530,"pd":0.7699,"region":"동아시아","s1":"최근 1년 분쟁 비율 50%"},{"ar":93460,"cc":"MEX","country_ko":"멕시코","id":"B134","name":"Camolin Instrumentación S.A. de C.V.","od":59200,"pd":0.7092,"region":"북미·중남미","s1":"연체 금액 $59,200"},{"ar":20060,"cc":"USA","country_ko":"미국","id":"B118","name":"Tevura Automation Inc.","od":20060,"pd":0.7032,"region":"북미·중남미","s1":"지급 지연이 늘어나는 중(+30일)"},{"ar":70120,"cc":"MEX","country_ko":"멕시코","id":"B031","name":"Kalaro Industrial S.A. de C.V.","od":19200,"pd":0.6935,"region":"북미·중남미","s1":"지급 지연이 늘어나는 중(+29일)"},{"ar":54540,"cc":"MEX","country_ko":"멕시코","id":"B047","name":"Corost Comercializadora S.A. de C.V.","od":27300,"pd":0.6739,"region":"북미·중남미","s1":"연체 금액 $27,300"},{"ar":35660,"cc":"USA","country_ko":"미국","id":"B062","name":"Galeth Instruments LLC","od":18310,"pd":0.5549,"region":"북미·중남미","s1":"연체 금액 $18,310"},{"ar":80550,"cc":"ARE","country_ko":"아랍에미리트","id":"B066","name":"Marano Home & Lab Stores FZE","od":10610,"pd":0.5416,"region":"중동·아프리카","s1":"최근 30일 부정적인 뉴스가 많음"},{"ar":10190,"cc":"MEX","country_ko":"멕시코","id":"B104","name":"Sarant Ingeniería S.A. de C.V.","od":10190,"pd":0.4373,"region":"북미·중남미","s1":"연체 금액 $10,190"},{"ar":40560,"cc":"IDN","country_ko":"인도네시아","id":"B059","name":"PT Sarida Sarana Industri","od":4980,"pd":0.4139,"region":"동남아·남아","s1":"지급 지연이 늘어나는 중(+36일)"},{"ar":48780,"cc":"IND","country_ko":"인도","id":"B119","name":"Galost Automation Ltd.","od":21910,"pd":0.3832,"region":"동남아·남아","s1":"연체 금액 $21,910"},{"ar":9211,"cc":"DEU","country_ko":"독일","id":"B008","name":"Uleon Anlagenbau GmbH","od":7809,"pd":0.3707,"region":"서유럽","s1":"지급 지연이 늘어나는 중(+31일)"},{"ar":48270,"cc":"BRA","country_ko":"브라질","id":"B073","name":"Praix Industrial Ltda.","od":48270,"pd":0.3354,"region":"북미·중남미","s1":"연체 금액 $48,270"},{"ar":42560,"cc":"TUR","country_ko":"튀르키예","id":"B041","name":"Davant Endüstriyel Ölçüm Ltd. Şti.","od":11210,"pd":0.3284,"region":"중동부유럽","s1":"연체 금액 $11,210"},{"ar":139350,"cc":"USA","country_ko":"미국","id":"B140","name":"Kalora Machinery LLC","od":23290,"pd":0.2623,"region":"북미·중남미","s1":"연체 금액 $23,290"},{"ar":5369,"cc":"DEU","country_ko":"독일","id":"B075","name":"Tovera Messtechnik GmbH","od":5369,"pd":0.2615,"region":"서유럽","s1":"지급 지연이 늘어나는 중(+60일)"},{"ar":113072,"cc":"TWN","country_ko":"대만","id":"B087","name":"Yorura Outlets Corp.","od":49855,"pd":0.202,"region":"동아시아","s1":"연체 금액 $49,855"},{"ar":211500,"cc":"ARE","country_ko":"아랍에미리트","id":"B085","name":"Corida Trading LLC","od":40500,"pd":0.1734,"region":"중동·아프리카","s1":"연체 금액 $40,500"},{"ar":57171,"cc":"POL","country_ko":"폴란드","id":"B123","name":"Goreth Inżynieria Sp. z o.o.","od":14638,"pd":0.1633,"region":"중동부유럽","s1":"지급 지연이 늘어나는 중(+27일)"},{"ar":346360,"cc":"VNM","country_ko":"베트남","id":"B005","name":"Xanolin Distribution Co., Ltd.","od":19920,"pd":0.1483,"region":"동남아·남아","s1":"최근 6개월 결제의 100%가 늦음"},{"ar":65000,"cc":"TWN","country_ko":"대만","id":"B071","name":"Briost Engineering Co., Ltd.","od":65000,"pd":0.0946,"region":"동아시아","s1":"연체 금액 $65,000"},{"ar":33520,"cc":"THA","country_ko":"태국","id":"B147","name":"Falia Home & Lab Stores (Thailand) Co., Ltd.","od":33520,"pd":0.063,"region":"동남아·남아","s1":"가장 오래된 미결이 381일째"},{"ar":25040,"cc":"TUR","country_ko":"튀르키예","id":"B144","name":"Camost Ticaret Ltd. Şti.","od":1840,"pd":0.0598,"region":"중동부유럽","s1":"최근 6개월 결제의 100%가 늦음"},{"ar":13330,"cc":"THA","country_ko":"태국","id":"B044","name":"Quinasta Manufacturing (Thailand) Co., Ltd.","od":13330,"pd":0.0532,"region":"동남아·남아","s1":"최근 1년 평균 263일 늦게 지급"},{"ar":72360,"cc":"IDN","country_ko":"인도네시아","id":"B022","name":"PT Kavrendo Instrumen Nusantara","od":4330,"pd":0.0449,"region":"동남아·남아","s1":"최근 1년 분쟁 비율 43%"},{"ar":2200,"cc":"USA","country_ko":"미국","id":"B083","name":"Oroari Industries LLC","od":2200,"pd":0.0416,"region":"북미·중남미","s1":"가장 오래된 미결이 305일째"},{"ar":50700,"cc":"ARE","country_ko":"아랍에미리트","id":"B049","name":"Lumasta Engineering LLC","od":2820,"pd":0.0328,"region":"중동·아프리카","s1":"최근 6개월 결제의 100%가 늦음"},{"ar":118530,"cc":"THA","country_ko":"태국","id":"B068","name":"Belion Automation (Thailand) Co., Ltd.","od":0,"pd":0.0184,"region":"동남아·남아","s1":"최근 6개월 결제의 86%가 늦음"},{"ar":50800,"cc":"IND","country_ko":"인도","id":"B101","name":"Goraro Engineering Pvt. Ltd.","od":0,"pd":0.014,"region":"동남아·남아","s1":"최근 6개월 결제의 100%가 늦음"},{"ar":81567,"cc":"DEU","country_ko":"독일","id":"B053","name":"Davix Industrietechnik AG","od":0,"pd":0.013,"region":"서유럽","s1":"최근 30일 부정적인 뉴스가 많음"},{"ar":9679,"cc":"DEU","country_ko":"독일","id":"B072","name":"Halano Handelsgesellschaft GmbH","od":0,"pd":0.013,"region":"서유럽","s1":"지급 지연이 늘어나는 중(+16일)"},{"ar":88060,"cc":"NGA","country_ko":"나이지리아","id":"B093","name":"Orunde State Water Board","od":0,"pd":0.0127,"region":"중동·아프리카","s1":"지급 지연이 늘어나는 중(+20일)"},{"ar":88940,"cc":"CHN","country_ko":"중국","id":"B029","name":"Dongguan Tarella Engineering Co., Ltd.","od":0,"pd":0.0111,"region":"동아시아","s1":"지급 지연이 늘어나는 중(+19일)"},{"ar":0,"cc":"TUR","country_ko":"튀르키예","id":"B030","name":"Calaro Endüstriyel Ölçüm A.Ş.","od":0,"pd":0.0111,"region":"중동부유럽","s1":"최근 6개월 결제의 60%가 늦음"},{"ar":5520,"cc":"TUR","country_ko":"튀르키예","id":"B135","name":"Zarix Ticaret Ltd. Şti.","od":0,"pd":0.0108,"region":"중동부유럽","s1":"지급 지연이 늘어나는 중(+6일)"},{"ar":39889,"cc":"POL","country_ko":"폴란드","id":"B084","name":"Korari Handel Sp. z o.o.","od":0,"pd":0.0107,"region":"중동부유럽","s1":"최근 1년 분쟁 비율 38%"},{"ar":23400,"cc":"JPN","country_ko":"일본","id":"B105","name":"Zenano Shoji K.K.","od":0,"pd":0.0107,"region":"동아시아","s1":"최근 1년 분쟁 비율 56%"},{"ar":50380,"cc":"USA","country_ko":"미국","id":"B056","name":"Quinari Instruments Inc.","od":0,"pd":0.0106,"region":"북미·중남미","s1":"지급 지연이 늘어나는 중(+6일)"},{"ar":22410,"cc":"IDN","country_ko":"인도네시아","id":"B023","name":"PT Morora Teknik Indonesia","od":0,"pd":0.0103,"region":"동남아·남아","s1":"최근 6개월 결제의 57%가 늦음"},{"ar":70360,"cc":"USA","country_ko":"미국","id":"B050","name":"Korolin Instruments LLC","od":0,"pd":0.0103,"region":"북미·중남미","s1":"최근 6개월 결제의 79%가 늦음"},{"ar":3021,"cc":"NLD","country_ko":"네덜란드","id":"B007","name":"Quineth Handel B.V.","od":0,"pd":0.0096,"region":"서유럽","s1":"최근 6개월 결제의 67%가 늦음"},{"ar":88190,"cc":"ARE","country_ko":"아랍에미리트","id":"B148","name":"Rovella Water Services FZE","od":0,"pd":0.0096,"region":"중동·아프리카","s1":"최근 1년 분쟁 비율 32%"},{"ar":70150,"cc":"IND","country_ko":"인도","id":"B098","name":"Zenyn Outlets Ltd.","od":0,"pd":0.0094,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"IDN","country_ko":"인도네시아","id":"B003","name":"PT Delyn Instrumen Nusantara","od":0,"pd":0.009,"region":"동남아·남아","s1":"최근 1년 분쟁 비율 29%"},{"ar":27052,"cc":"NLD","country_ko":"네덜란드","id":"B001","name":"Camano Meettechniek B.V.","od":0,"pd":0.0089,"region":"서유럽","s1":"최근 6개월 결제의 80%가 늦음"},{"ar":0,"cc":"NLD","country_ko":"네덜란드","id":"B054","name":"Waterschap Velmar-Oost","od":0,"pd":0.0089,"region":"서유럽","s1":"최근 1년 분쟁 비율 40%"},{"ar":7882,"cc":"VNM","country_ko":"베트남","id":"B078","name":"Kalost Manufacturing Co., Ltd.","od":0,"pd":0.0088,"region":"동남아·남아","s1":"최근 1년 평균 28일 늦게 지급"},{"ar":0,"cc":"USA","country_ko":"미국","id":"B051","name":"Dorora Engineering Inc.","od":0,"pd":0.0078,"region":"북미·중남미","s1":"지급 지연이 늘어나는 중(+13일)"},{"ar":92040,"cc":"IND","country_ko":"인도","id":"B121","name":"Ulida Outlets Pvt. Ltd.","od":0,"pd":0.0078,"region":"동남아·남아","s1":"최근 1년 평균 35일 늦게 지급"},{"ar":80140,"cc":"VNM","country_ko":"베트남","id":"B127","name":"Tevella Automation Co., Ltd.","od":0,"pd":0.0078,"region":"동남아·남아","s1":"최근 1년 평균 20일 늦게 지급"},{"ar":0,"cc":"CHN","country_ko":"중국","id":"B129","name":"Xiamen Xanyn Trading Co., Ltd.","od":0,"pd":0.0078,"region":"동아시아","s1":"최근 6개월 결제의 100%가 늦음"},{"ar":0,"cc":"USA","country_ko":"미국","id":"B019","name":"Saryn Machinery Inc.","od":0,"pd":0.0077,"region":"북미·중남미","s1":"최근 1년 평균 31일 늦게 지급"},{"ar":0,"cc":"EGY","country_ko":"이집트","id":"B017","name":"Corasta Instruments S.A.E.","od":0,"pd":0.0076,"region":"중동·아프리카","s1":"최근 6개월 결제의 100%가 늦음"},{"ar":9150,"cc":"EGY","country_ko":"이집트","id":"B095","name":"Bexura Industries S.A.E.","od":0,"pd":0.0076,"region":"중동·아프리카","s1":"최근 6개월 결제의 100%가 늦음"},{"ar":24020,"cc":"USA","country_ko":"미국","id":"B110","name":"Dorova Trading Corp.","od":0,"pd":0.0071,"region":"북미·중남미","s1":"최근 1년 평균 21일 늦게 지급"},{"ar":0,"cc":"ARE","country_ko":"아랍에미리트","id":"B137","name":"Ivoion Distribution LLC","od":0,"pd":0.007,"region":"중동·아프리카","s1":"최근 6개월 결제의 100%가 늦음"},{"ar":0,"cc":"GBR","country_ko":"영국","id":"B145","name":"Varano Home & Lab Stores plc","od":0,"pd":0.0069,"region":"서유럽","s1":"최근 6개월 결제의 67%가 늦음"},{"ar":0,"cc":"MYS","country_ko":"말레이시아","id":"B074","name":"Corant Projects Sdn. Bhd.","od":0,"pd":0.0067,"region":"동남아·남아","s1":"최근 1년 평균 22일 늦게 지급"},{"ar":0,"cc":"POL","country_ko":"폴란드","id":"B076","name":"Dorura Handel Sp. z o.o.","od":0,"pd":0.0062,"region":"중동부유럽","s1":"최근 1년 분쟁 비율 75%"},{"ar":20034,"cc":"JPN","country_ko":"일본","id":"B080","name":"Lorida Shoji K.K.","od":0,"pd":0.0062,"region":"동아시아","s1":"최근 1년 분쟁 비율 43%"},{"ar":0,"cc":"DEU","country_ko":"독일","id":"B136","name":"Xanora Industrietechnik GmbH","od":0,"pd":0.0062,"region":"서유럽","s1":"최근 1년 분쟁 비율 50%"},{"ar":41640,"cc":"JPN","country_ko":"일본","id":"B082","name":"Tesvirel Keisoku K.K.","od":0,"pd":0.006,"region":"동아시아","s1":"지급 지연이 늘어나는 중(+9일)"},{"ar":0,"cc":"USA","country_ko":"미국","id":"B055","name":"Tulvarra Water Services LLC","od":0,"pd":0.0057,"region":"북미·중남미","s1":"최근 1년 평균 60일 늦게 지급"},{"ar":35180,"cc":"DEU","country_ko":"독일","id":"B107","name":"Gemvelund Anlagenbau GmbH","od":0,"pd":0.0057,"region":"서유럽","s1":"최근 1년 평균 24일 늦게 지급"},{"ar":225799,"cc":"JPN","country_ko":"일본","id":"B028","name":"Davura Kogyo Co., Ltd.","od":0,"pd":0.0055,"region":"동아시아","s1":"최근 1년 분쟁 비율 25%"},{"ar":137350,"cc":"VNM","country_ko":"베트남","id":"B057","name":"Calant Projects Co., Ltd.","od":0,"pd":0.0055,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"MYS","country_ko":"말레이시아","id":"B058","name":"Jemsolka Supply Sdn. Bhd.","od":0,"pd":0.0053,"region":"동남아·남아","s1":"최근 1년 분쟁 비율 29%"},{"ar":11491,"cc":"DEU","country_ko":"독일","id":"B034","name":"Helvara Humanitarian Supply Agency","od":0,"pd":0.0052,"region":"서유럽","s1":"최근 1년 분쟁 비율 25%"},{"ar":0,"cc":"IND","country_ko":"인도","id":"B142","name":"Peleth Instruments Ltd.","od":0,"pd":0.0051,"region":"동남아·남아","s1":"최근 6개월 결제의 100%가 늦음"},{"ar":0,"cc":"EGY","country_ko":"이집트","id":"B032","name":"Nilora Water & Wastewater Authority","od":0,"pd":0.005,"region":"중동·아프리카","s1":"최근 1년 분쟁 비율 33%"},{"ar":14770,"cc":"SAU","country_ko":"사우디아라비아","id":"B037","name":"Bexova Industries Est.","od":0,"pd":0.005,"region":"중동·아프리카","s1":"최근 1년 분쟁 비율 27%"},{"ar":0,"cc":"SAU","country_ko":"사우디아라비아","id":"B039","name":"Zaryn Industries Est.","od":0,"pd":0.0049,"region":"중동·아프리카","s1":"눈에 띄는 위험 신호 없음"},{"ar":98060,"cc":"VNM","country_ko":"베트남","id":"B108","name":"Nelella Distribution JSC","od":0,"pd":0.0049,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":11484,"cc":"JPN","country_ko":"일본","id":"B120","name":"Oroora Sangyo K.K.","od":0,"pd":0.0049,"region":"동아시아","s1":"최근 1년 분쟁 비율 29%"},{"ar":19970,"cc":"IDN","country_ko":"인도네시아","id":"B132","name":"PT Quineon Instrumen Nusantara","od":0,"pd":0.0049,"region":"동남아·남아","s1":"최근 1년 분쟁 비율 29%"},{"ar":57457,"cc":"CHN","country_ko":"중국","id":"B009","name":"Suzhou Delaro Supply Co., Ltd.","od":0,"pd":0.0048,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":25123,"cc":"CHN","country_ko":"중국","id":"B043","name":"Changzhou Bexum Environmental Services Co., Ltd.","od":0,"pd":0.0048,"region":"동아시아","s1":"최근 1년 분쟁 비율 38%"},{"ar":8911,"cc":"CHN","country_ko":"중국","id":"B138","name":"Shenzhen Gulvresko Contracting Co., Ltd.","od":0,"pd":0.0047,"region":"동아시아","s1":"최근 1년 분쟁 비율 29%"},{"ar":0,"cc":"GBR","country_ko":"영국","id":"B102","name":"Kalant Machinery plc","od":0,"pd":0.0046,"region":"서유럽","s1":"최근 1년 평균 44일 늦게 지급"},{"ar":13050,"cc":"CHN","country_ko":"중국","id":"B117","name":"Shenzhen Velari Machinery Co., Ltd.","od":0,"pd":0.0046,"region":"동아시아","s1":"최근 1년 분쟁 비율 25%"},{"ar":0,"cc":"MYS","country_ko":"말레이시아","id":"B143","name":"Nelost Industries Sdn. Bhd.","od":0,"pd":0.0046,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":10070,"cc":"CHN","country_ko":"중국","id":"B002","name":"Hefei Belum Machinery Co., Ltd.","od":0,"pd":0.0045,"region":"동아시아","s1":"최근 1년 분쟁 비율 29%"},{"ar":1562,"cc":"DEU","country_ko":"독일","id":"B025","name":"Junant Anlagenbau AG","od":0,"pd":0.0045,"region":"서유럽","s1":"최근 1년 분쟁 비율 25%"},{"ar":188197,"cc":"DEU","country_ko":"독일","id":"B086","name":"Oroasta Handelsgesellschaft AG","od":0,"pd":0.0045,"region":"서유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":7680,"cc":"TWN","country_ko":"대만","id":"B015","name":"Pelant Automation Co., Ltd.","od":0,"pd":0.0044,"region":"동아시아","s1":"최근 1년 분쟁 비율 33%"},{"ar":80211,"cc":"CHN","country_ko":"중국","id":"B021","name":"Xiamen Rinant Engineering Co., Ltd.","od":0,"pd":0.0044,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":16360,"cc":"USA","country_ko":"미국","id":"B133","name":"Oroyn Distribution LLC","od":0,"pd":0.0044,"region":"북미·중남미","s1":"최근 1년 분쟁 비율 25%"},{"ar":43012,"cc":"DEU","country_ko":"독일","id":"B139","name":"Varant Handelsgesellschaft AG","od":0,"pd":0.0044,"region":"서유럽","s1":"최근 1년 분쟁 비율 25%"},{"ar":82360,"cc":"GBR","country_ko":"영국","id":"B128","name":"Briella Manufacturing plc","od":0,"pd":0.0043,"region":"서유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":11608,"cc":"CHN","country_ko":"중국","id":"B115","name":"Shenzhen Quinida Contracting Co., Ltd.","od":0,"pd":0.0042,"region":"동아시아","s1":"지급 지연이 늘어나는 중(+4일)"},{"ar":49220,"cc":"IND","country_ko":"인도","id":"B040","name":"Loreth Environmental Services Ltd.","od":0,"pd":0.0041,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":25450,"cc":"USA","country_ko":"미국","id":"B096","name":"Marova Trading Inc.","od":0,"pd":0.0041,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":2531,"cc":"NLD","country_ko":"네덜란드","id":"B018","name":"Corari Industrie B.V.","od":0,"pd":0.004,"region":"서유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":1590,"cc":"GBR","country_ko":"영국","id":"B116","name":"Halera Instruments Ltd","od":0,"pd":0.004,"region":"서유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"ARE","country_ko":"아랍에미리트","id":"B045","name":"Wenora General Trading FZCO","od":0,"pd":0.0039,"region":"중동·아프리카","s1":"눈에 띄는 위험 신호 없음"},{"ar":4583,"cc":"NLD","country_ko":"네덜란드","id":"B091","name":"Lorion Handel B.V.","od":0,"pd":0.0039,"region":"서유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"JPN","country_ko":"일본","id":"B114","name":"Quinera Keisoku Co., Ltd.","od":0,"pd":0.0039,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":4860,"cc":"THA","country_ko":"태국","id":"B026","name":"Nelova Engineering (Thailand) Co., Ltd.","od":0,"pd":0.0037,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"GBR","country_ko":"영국","id":"B126","name":"Yoreth Manufacturing Ltd","od":0,"pd":0.0037,"region":"서유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"TUR","country_ko":"튀르키예","id":"B106","name":"Ivoari Makina Ltd. Şti.","od":0,"pd":0.0035,"region":"중동부유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"TUR","country_ko":"튀르키예","id":"B130","name":"Marasta Ticaret Ltd. Şti.","od":0,"pd":0.0035,"region":"중동부유럽","s1":"최근 30일 부정적인 뉴스가 많음"},{"ar":0,"cc":"MYS","country_ko":"말레이시아","id":"B006","name":"Zarum Machinery Sdn. Bhd.","od":0,"pd":0.0034,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"IND","country_ko":"인도","id":"B016","name":"Galova Machinery Ltd.","od":0,"pd":0.0034,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"IDN","country_ko":"인도네시아","id":"B060","name":"PT Korida Instrumen Nusantara","od":0,"pd":0.0034,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":760,"cc":"NGA","country_ko":"나이지리아","id":"B089","name":"Morost Automation Ltd","od":0,"pd":0.0034,"region":"중동·아프리카","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"MEX","country_ko":"멕시코","id":"B125","name":"Zarant Instrumentación S.A. de C.V.","od":0,"pd":0.0034,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"IND","country_ko":"인도","id":"B011","name":"Fenolin Utilities Ltd.","od":0,"pd":0.0033,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"CHN","country_ko":"중국","id":"B013","name":"Tianjin Wenum Manufacturing Co., Ltd.","od":0,"pd":0.0033,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"VNM","country_ko":"베트남","id":"B033","name":"Calum Contracting JSC","od":0,"pd":0.0033,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"USA","country_ko":"미국","id":"B046","name":"Interagency Water Relief Office","od":0,"pd":0.0033,"region":"북미·중남미","s1":"최근 1년 평균 25일 늦게 지급"},{"ar":0,"cc":"IND","country_ko":"인도","id":"B061","name":"Ulia Projects Pvt. Ltd.","od":0,"pd":0.0033,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"BRA","country_ko":"브라질","id":"B067","name":"Briano Instrumentação S.A.","od":0,"pd":0.0033,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"VNM","country_ko":"베트남","id":"B077","name":"Briari Contracting JSC","od":0,"pd":0.0033,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":7550,"cc":"USA","country_ko":"미국","id":"B090","name":"Calova Automation Inc.","od":0,"pd":0.0033,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"POL","country_ko":"폴란드","id":"B092","name":"Eldolin Przemysł Sp. z o.o.","od":0,"pd":0.0033,"region":"중동부유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"SAU","country_ko":"사우디아라비아","id":"B103","name":"Teveth Distribution Co.","od":0,"pd":0.0033,"region":"중동·아프리카","s1":"눈에 띄는 위험 신호 없음"},{"ar":37324,"cc":"DEU","country_ko":"독일","id":"B141","name":"Briera Messtechnik GmbH","od":0,"pd":0.0033,"region":"서유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"USA","country_ko":"미국","id":"B024","name":"Praum Outlets Inc.","od":0,"pd":0.0032,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":27216,"cc":"USA","country_ko":"미국","id":"B064","name":"Belost Trading Inc.","od":0,"pd":0.0032,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"IND","country_ko":"인도","id":"B065","name":"Indavara Rural Water Programme PIU","od":0,"pd":0.0032,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":8413,"cc":"POL","country_ko":"폴란드","id":"B070","name":"Tarolin Przemysł Sp. z o.o.","od":0,"pd":0.0032,"region":"중동부유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":43358,"cc":"JPN","country_ko":"일본","id":"B079","name":"Nelera Kogyo Co., Ltd.","od":0,"pd":0.0032,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"JPN","country_ko":"일본","id":"B081","name":"Marida Keisoku Co., Ltd.","od":0,"pd":0.0032,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":32470,"cc":"TWN","country_ko":"대만","id":"B111","name":"Kervuvar Retail Co., Ltd.","od":0,"pd":0.0032,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"NGA","country_ko":"나이지리아","id":"B131","name":"Tarera Automation Nigeria Ltd","od":0,"pd":0.0032,"region":"중동·아프리카","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"EGY","country_ko":"이집트","id":"B004","name":"Eldum Automation S.A.E.","od":0,"pd":0.0031,"region":"중동·아프리카","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"IDN","country_ko":"인도네시아","id":"B012","name":"PT Varasta Sarana Industri","od":0,"pd":0.0031,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":29910,"cc":"USA","country_ko":"미국","id":"B014","name":"Briion Projects Corp.","od":0,"pd":0.0031,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"SAU","country_ko":"사우디아라비아","id":"B020","name":"Velida Machinery Est.","od":0,"pd":0.0031,"region":"중동·아프리카","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"VNM","country_ko":"베트남","id":"B036","name":"Quinano Trading JSC","od":0,"pd":0.0031,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"DEU","country_ko":"독일","id":"B038","name":"Varix Anlagenbau GmbH","od":0,"pd":0.0031,"region":"서유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"BRA","country_ko":"브라질","id":"B042","name":"Velix Comércio Ltda.","od":0,"pd":0.0031,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":13030,"cc":"VNM","country_ko":"베트남","id":"B094","name":"Korora Manufacturing Co., Ltd.","od":0,"pd":0.0031,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"SAU","country_ko":"사우디아라비아","id":"B097","name":"Tahrava Water Authority","od":0,"pd":0.0031,"region":"중동·아프리카","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"THA","country_ko":"태국","id":"B100","name":"Falella Manufacturing (Thailand) Co., Ltd.","od":0,"pd":0.0031,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":9015,"cc":"JPN","country_ko":"일본","id":"B113","name":"Ralora Kogyo K.K.","od":0,"pd":0.0031,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":8570,"cc":"BRA","country_ko":"브라질","id":"B146","name":"Ivoost Industrial Ltda.","od":0,"pd":0.0031,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":10966,"cc":"CHN","country_ko":"중국","id":"B149","name":"Changzhou Briasta Distribution Co., Ltd.","od":0,"pd":0.0031,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"GBR","country_ko":"영국","id":"B150","name":"Yorova Machinery plc","od":0,"pd":0.0031,"region":"서유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"POL","country_ko":"폴란드","id":"B010","name":"Gorion Handel Sp. z o.o.","od":0,"pd":0.003,"region":"중동부유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"VNM","country_ko":"베트남","id":"B027","name":"Ralant Water Services Co., Ltd.","od":0,"pd":0.003,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":17800,"cc":"TWN","country_ko":"대만","id":"B035","name":"Rinella Distribution Co., Ltd.","od":0,"pd":0.003,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"VNM","country_ko":"베트남","id":"B052","name":"Mekora Water Infrastructure PMU","od":0,"pd":0.003,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"CHN","country_ko":"중국","id":"B063","name":"Tianjin Corolin Outlets Co., Ltd.","od":0,"pd":0.003,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"ARE","country_ko":"아랍에미리트","id":"B069","name":"Vasbrelko Machinery LLC","od":0,"pd":0.003,"region":"중동·아프리카","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"USA","country_ko":"미국","id":"B088","name":"Tareon Contracting LLC","od":0,"pd":0.003,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"VNM","country_ko":"베트남","id":"B109","name":"Ralova Home & Lab Stores Co., Ltd.","od":0,"pd":0.003,"region":"동남아·남아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"MEX","country_ko":"멕시코","id":"B112","name":"Morasta Industrial S.A. de C.V.","od":0,"pd":0.003,"region":"북미·중남미","s1":"눈에 띄는 위험 신호 없음"},{"ar":17166,"cc":"CHN","country_ko":"중국","id":"B124","name":"Dongguan Wenura Automation Co., Ltd.","od":0,"pd":0.003,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"},{"ar":0,"cc":"TUR","country_ko":"튀르키예","id":"B099","name":"Helura Endüstriyel Ölçüm Ltd. Şti.","od":0,"pd":0.0029,"region":"중동부유럽","s1":"눈에 띄는 위험 신호 없음"},{"ar":13100,"cc":"JPN","country_ko":"일본","id":"B122","name":"Velova Keisoku K.K.","od":0,"pd":0.0029,"region":"동아시아","s1":"눈에 띄는 위험 신호 없음"}],"total_ar":4290904}</script>
+<script>(function(){
+  var D = JSON.parse(document.getElementById('board-data').textContent);
+  var rows = D.rows, BASE = D.base, GR = ['S','A','B','C'];
+  function money(v){ return '$' + Math.round(v).toLocaleString('en-US'); }
+  function pct1(f){ return (Math.floor(f*1000 + 0.5)/10).toFixed(1) + '%'; }
+  function sc(n){ return n >= 0 ? '+' + n + '곳' : '−' + Math.abs(n) + '곳'; }
+  function sm(v){ return v >= 0 ? '+' + money(v) : '−' + money(Math.abs(v)); }
+  function esc(s){
+    if (s === null || s === undefined) return '–';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;');
+  }
+  function grade(p, t){ if (p >= t) return 'C'; if (p >= t/2) return 'B'; if (p >= t/4) return 'A'; return 'S'; }
+  function stats(linePct){
+    var t = linePct/100, cnt = {S:0,A:0,B:0,C:0}, ar = {S:0,A:0,B:0,C:0}, rc = {}, g = [];
+    for (var i = 0; i < rows.length; i++){
+      var r = rows[i], k = grade(r.pd, t);
+      g.push(k); cnt[k] += 1; ar[k] += r.ar;
+      if (k === 'C') rc[r.region] = (rc[r.region] || 0) + r.ar;
+    }
+    return {cnt:cnt, ar:ar, rc:rc, g:g};
+  }
+  var base = stats(BASE);
+  var $ = function(id){ return document.getElementById(id); };
+  function render(linePct){
+    var st = stats(linePct), tot = D.total_ar;
+    $('line-val').textContent = linePct + '%';
+    $('kpi-c-cnt').textContent = st.cnt.C + '곳';
+    $('kpi-c-note').textContent = '위험 선 ' + linePct + '% 이상';
+    $('kpi-c-ar').textContent = money(st.ar.C);
+    $('kpi-c-share').textContent = '전체의 ' + pct1(tot ? st.ar.C / tot : 0);
+    var segs = '', chips = '';
+    GR.forEach(function(k){
+      var w = tot ? st.ar[k] / tot * 100 : 0;
+      segs += '<div class="gseg g-' + k + '" style="width:' + w.toFixed(4) + '%" title="' + k + ' ' + st.cnt[k] + '곳 · ' + money(st.ar[k]) + '">' + k + '</div>';
+      chips += '<div class="gitem"><span class="chip g-' + k + '">' + k + '</span><span class="gnums"><span class="n">' + st.cnt[k] + '곳</span><span class="n muted">' + money(st.ar[k]) + '</span></span></div>';
+    });
+    $('gbar').innerHTML = segs;
+    $('gchips').innerHTML = chips;
+    $('delta').textContent = '처음 ' + BASE + '%보다 C등급 ' + sc(st.cnt.C - base.cnt.C) + ' · ' + sm(st.ar.C - base.ar.C);
+    var tr = '', cards = '';
+    for (var i = 0; i < 10 && i < rows.length; i++){
+      var r = rows[i], k = st.g[i];
+      tr += '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.country_ko) + '</td><td><span class="chip g-' + k + '">' + k + '</span></td>'
+        + '<td class="num">' + pct1(r.pd) + '</td><td class="num">' + money(r.ar) + '</td><td class="num">' + money(r.od) + '</td><td>' + esc(r.s1) + '</td></tr>';
+      cards += '<article class="bcard"><div class="bhead"><span class="bname">' + esc(r.name) + '</span><span class="chip g-' + k + '">' + k + '</span></div>'
+        + '<div class="bmeta">' + esc(r.country_ko) + '</div><div class="bnums">'
+        + '<div><span class="blabel">위험 점수</span><span class="n">' + pct1(r.pd) + '</span></div>'
+        + '<div><span class="blabel">채권</span><span class="n">' + money(r.ar) + '</span></div>'
+        + '<div><span class="blabel">연체</span><span class="n">' + money(r.od) + '</span></div></div>'
+        + '<div class="bsig">' + esc(r.s1) + '</div></article>';
+    }
+    $('top-rows').innerHTML = tr;
+    $('top-cards').innerHTML = cards;
+    var mx = 0, rg = '';
+    D.region_order.forEach(function(name){ mx = Math.max(mx, D.region_total[name]); });
+    D.region_order.forEach(function(name){
+      var t = D.region_total[name], c = st.rc[name] || 0;
+      var w = mx ? t / mx * 100 : 0, cw = t ? c / t * 100 : 0;
+      rg += '<div class="rrow"><div class="rname">' + esc(name) + '</div><div class="rtrack"><div class="rtotal" style="width:' + w.toFixed(4) + '%"><div class="rc" style="width:' + cw.toFixed(4) + '%"></div></div></div>'
+        + '<div class="rval"><span class="n">' + money(t) + '</span><span class="n rcval">C ' + money(c) + '</span></div></div>';
+    });
+    $('regions').innerHTML = rg;
+  }
+  var slider = $('line');
+  slider.addEventListener('input', function(){ render(parseInt(slider.value, 10)); });
+})();</script>
+</body>
+</html>
